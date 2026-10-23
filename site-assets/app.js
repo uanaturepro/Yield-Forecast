@@ -10,7 +10,6 @@ const defaultLocation={
   longitude:34.043516,
   label:'Lyuten’ka, Poltava Oblast, Ukraine'
 };
-const googleMapsApiKey='AIzaSyBk92fEYWI9nvf76yB-CY9MuhsMY3mWhMc';
 const locationStorageKey='yield-forecast-field-location';
 function readSavedLocation(){
   try{
@@ -118,67 +117,6 @@ function applyLocation(latitude,longitude,label,status='Field location updated.'
   draw();
 }
 
-let geocoderPromise;
-function loadGoogleGeocoder(){
-  if(window.google?.maps?.Geocoder)return Promise.resolve(new window.google.maps.Geocoder());
-  if(geocoderPromise)return geocoderPromise;
-  geocoderPromise=new Promise((resolve,reject)=>{
-    let settled=false;
-    const finish=(error,geocoder)=>{
-      if(settled)return;
-      settled=true;
-      clearTimeout(timeout);
-      delete window.yieldForecastGoogleMapsReady;
-      if(error)reject(error);else resolve(geocoder);
-    };
-    const timeout=setTimeout(()=>finish(Error('Google Maps did not respond in time.')),15000);
-    window.yieldForecastGoogleMapsReady=async()=>{
-      try{
-        const {Geocoder}=await window.google.maps.importLibrary('geocoding');
-        finish(null,new Geocoder());
-      }catch(error){finish(error);}
-    };
-    window.gm_authFailure=()=>finish(Error('Google Maps rejected the API key. Check its website and API restrictions.'));
-    const script=document.createElement('script');
-    script.async=true;
-    script.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(googleMapsApiKey)}&loading=async&callback=yieldForecastGoogleMapsReady&v=weekly`;
-    script.onerror=()=>finish(Error('Google Maps could not be loaded.'));
-    document.head.append(script);
-  }).catch(error=>{
-    geocoderPromise=null;
-    throw error;
-  });
-  return geocoderPromise;
-}
-
-function formatPlaceName(result){
-  const components=result.address_components||[];
-  const find=type=>components.find(component=>component.types.includes(type))?.long_name;
-  const parts=[
-    find('locality')||find('postal_town')||find('sublocality_level_1'),
-    find('administrative_area_level_2'),
-    find('administrative_area_level_1'),
-    find('country')
-  ].filter(Boolean);
-  return [...new Set(parts)].join(', ')||result.formatted_address||'';
-}
-
-function placeLookupMessage(error){
-  const message=String(error?.message||error?.code||'').toLowerCase();
-  if(message.includes('google maps rejected')||message.includes('request_denied')
-    ||message.includes('not authorized')||message.includes('referer')
-    ||message.includes('billing')||message.includes('not activated')){
-    return 'Google Maps rejected the request. Check that Maps JavaScript API and Geocoding API are enabled, billing is active, and this website is allowed for the key. Weather still uses your coordinates.';
-  }
-  if(message.includes('over_query_limit')||message.includes('quota')){
-    return 'Google Maps quota was reached. Weather still uses your coordinates.';
-  }
-  if(message.includes('did not return a place name')){
-    return 'Google Maps found no place name for these coordinates. Weather still uses your coordinates.';
-  }
-  return 'Google Maps could not return a place name. Check your connection and key settings. Weather still uses your coordinates.';
-}
-
 function clearResults(message=''){
   el('gdd').textContent='—';
   el('bbch').textContent='—';
@@ -261,26 +199,33 @@ async function draw(){
 let activeLocationLookup=0;
 el('location-form').addEventListener('submit',async event=>{
   event.preventDefault();
-  const coordinates=parseCoordinates(el('location-query').value);
-  if(!coordinates){
-    el('location-status').textContent='Enter valid Google Maps coordinates as latitude, longitude (for example, 50.258679, 34.043516).';
+  const input=el('location-query').value.trim();
+  const isLink=/^https?:\/\//i.test(input);
+  if(!isLink){
+    const coordinates=parseCoordinates(input);
+    if(!coordinates){
+      el('location-status').textContent='Paste a Google Maps share link or enter latitude, longitude.';
+      return;
+    }
+    ++activeLocationLookup;
+    const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
+    applyLocation(coordinates.latitude,coordinates.longitude,label,'Coordinates updated. Paste a Google Maps link to show the place name.');
     return;
   }
   const lookupId=++activeLocationLookup;
-  const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
-  applyLocation(coordinates.latitude,coordinates.longitude,label,'Finding the place name…');
+  el('location-status').textContent='Reading the Google Maps link…';
   try{
-    const geocoder=await loadGoogleGeocoder();
-    const {results}=await geocoder.geocode({location:{lat:coordinates.latitude,lng:coordinates.longitude}});
+    const response=await fetch('/api/resolve-maps-link',{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:input})
+    });
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Could not read this Google Maps link.');
     if(lookupId!==activeLocationLookup)return;
-    const placeName=results?.length?formatPlaceName(results[0]):'';
-    if(!placeName)throw Error('Google Maps did not return a place name.');
-    fieldLocation={...fieldLocation,label:placeName};
-    el('active-location').textContent=placeName;
-    el('location-status').textContent='';
+    const label=result.label||`Field location (${result.latitude.toFixed(6)}, ${result.longitude.toFixed(6)})`;
+    applyLocation(result.latitude,result.longitude,label,'Google Maps location applied.');
   }catch(error){
     if(lookupId!==activeLocationLookup)return;
-    el('location-status').textContent=placeLookupMessage(error);
+    el('location-status').textContent=error.message||'Could not read this Google Maps link. Check that it points to a pinned place.';
   }
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;

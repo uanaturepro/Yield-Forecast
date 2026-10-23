@@ -22,12 +22,12 @@
       <label>Sowing date<input id="sowing" type="date" value="2026-04-20"></label>
       <label>Review date<input id="review" type="date" value="2026-06-01"></label>
       <form id="location-form" class="location">
-        <label for="location-query">Google Maps coordinates for the field</label>
+        <label for="location-query">Google Maps link for the field</label>
         <div class="location-search">
-          <input id="location-query" type="text" inputmode="decimal" autocomplete="off" placeholder="50.258679, 34.043516" aria-describedby="location-hint location-status">
-          <button type="submit">Use coordinates</button>
+          <input id="location-query" type="text" inputmode="url" autocomplete="url" placeholder="https://maps.app.goo.gl/..." aria-describedby="location-hint location-status">
+          <button type="submit">Use map link</button>
         </div>
-        <p id="location-hint" class="muted location-note">Paste latitude, longitude from Google Maps. Pilot field: 50.258679, 34.043516.</p>
+        <p id="location-hint" class="muted location-note">Paste a Google Maps share link. Short links are supported. Pilot field: 50.258679, 34.043516.</p>
         <p class="muted location-note">Weather for <strong id="active-location">Lyuten’ka, Poltava Oblast, Ukraine</strong><span class="google-maps-attribution" translate="no">Google Maps</span></p>
         <p id="location-status" class="muted location-note" role="status" aria-live="polite"></p>
       </form>
