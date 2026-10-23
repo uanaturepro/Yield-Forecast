@@ -1,24 +1,157 @@
 import {calculate} from './model.js';
+
 const el=id=>document.getElementById(id);
-const data=await fetch('./data.json').then(r=>{if(!r.ok)throw Error('Unable to load technological card');return r.json()});
-const fmt=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
-function draw(){
- const sow=el('sowing').value, end=el('review').value;
- const expected=Math.round((new Date(end)-new Date(sow))/86400000)+1;
- const complete=data.weather.filter(d=>d.date>=sow&&d.date<=end).length===expected;
- const valid=sow&&end&&sow<=end&&sow>=data.weather[0].date&&end<=data.weather.at(-1).date&&complete;
- el('error').textContent=valid?'':`Choose a review date on or after sowing, within the example weather period: ${fmt(data.weather[0].date)}–${fmt(data.weather.at(-1).date)}.`;
- if(sow&&end&&sow<=end&&!complete)el('error').textContent='Weather is missing for part of this date range. Select a complete period; the example has no records for 15–20 September.';
- const result=calculate(valid?data.weather:[],data.stages,sow,end);
- const stage=result.stage;
- el('gdd').textContent=stage?result.gdd.toFixed(1):'—';el('bbch').textContent=stage?'BBCH '+String(stage.bbch).padStart(2,'0'):'—';
- el('phase').textContent=stage?.name||'Select valid dates';el('days').textContent=stage?result.timeline.length:'—';
- el('action').textContent=stage?(stage.action&&stage.action!=='—'?stage.action:'No specific action listed for this stage. Continue field observations.'):'No action calculated.';
- const next=stage&&data.stages.find(s=>s.threshold>stage.threshold);
- el('next').textContent=next?`BBCH ${String(next.bbch).padStart(2,'0')} · ${next.name}`:stage?'Final stage in the technological card':'—';
- el('remaining').textContent=next?`${(next.threshold-result.gdd).toFixed(1)} °C·days remaining to the ${next.threshold} GDD threshold.`:'';
- el('progress').value=next?Math.min(100,100*(result.gdd-stage.threshold)/(next.threshold-stage.threshold)):stage?100:0;
- el('timeline').replaceChildren();let last=-1;
- for(const day of result.timeline){if(day.stage.bbch===last)continue;last=day.stage.bbch;const row=document.createElement('tr');for(const text of [fmt(day.date),String(day.stage.bbch).padStart(2,'0'),day.gdd.toFixed(1),day.stage.name]){const td=document.createElement('td');td.textContent=text;row.append(td)}el('timeline').append(row)}
+const data=await fetch('./data.json').then(r=>{
+  if(!r.ok)throw Error('Unable to load the technological card');
+  return r.json();
+});
+const location={latitude:50.258679,longitude:34.043516};
+const timezone='Europe/Kyiv';
+const dayMs=86400000;
+const weatherCache=new Map();
+
+const fmt=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{
+  day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
+});
+const utcDay=date=>Date.parse(date+'T00:00:00Z');
+const addDays=(date,count)=>new Date(utcDay(date)+count*dayMs).toISOString().slice(0,10);
+const daysBetween=(start,end)=>Math.round((utcDay(end)-utcDay(start))/dayMs);
+function todayInKyiv(){
+  const parts=new Intl.DateTimeFormat('en-CA',{
+    timeZone:timezone,year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(new Date());
+  const values=Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
-for(const id of ['sowing','review'])el(id).addEventListener('change',draw);draw();
+
+async function requestWeather(endpoint,params){
+  const url=new URL(endpoint);
+  for(const [key,value] of Object.entries({...location,...params,
+    daily:'temperature_2m_mean,precipitation_sum',
+    temperature_unit:'celsius',timezone
+  }))url.searchParams.set(key,value);
+  const key=url.toString();
+  if(!weatherCache.has(key))weatherCache.set(key,(async()=>{
+    const response=await fetch(key);
+    const body=await response.json();
+    if(!response.ok||body.error)throw Error(body.reason||'Weather service is unavailable');
+    const dates=body.daily?.time||[];
+    const temperatures=body.daily?.temperature_2m_mean||[];
+    const rain=body.daily?.precipitation_sum||[];
+    return dates.map((date,index)=>({
+      date,
+      temperature:temperatures[index],
+      rain:rain[index]
+    })).filter(day=>Number.isFinite(day.temperature));
+  })().catch(error=>{
+    weatherCache.delete(key);
+    throw error;
+  }));
+  return weatherCache.get(key);
+}
+
+async function loadWeather(sowingDate,reviewDate,today){
+  const yesterday=addDays(today,-1);
+  const latestForecast=addDays(today,15);
+  const requests=[];
+  if(sowingDate<=yesterday){
+    const historyEnd=reviewDate<yesterday?reviewDate:yesterday;
+    if(sowingDate<=historyEnd)requests.push(requestWeather(
+      'https://archive-api.open-meteo.com/v1/archive',
+      {start_date:sowingDate,end_date:historyEnd}
+    ));
+  }
+  if(reviewDate>=today){
+    const forecastStart=sowingDate>today?sowingDate:today;
+    const forecastEnd=reviewDate<latestForecast?reviewDate:latestForecast;
+    if(forecastStart<=forecastEnd)requests.push(requestWeather(
+      'https://api.open-meteo.com/v1/forecast',
+      {start_date:forecastStart,end_date:forecastEnd}
+    ));
+  }
+  const periods=await Promise.all(requests);
+  return periods.flat().filter(day=>day.date>=sowingDate&&day.date<=reviewDate)
+    .sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function clearResults(message=''){
+  el('gdd').textContent='—';
+  el('bbch').textContent='—';
+  el('phase').textContent=message||'Select valid dates';
+  el('days').textContent='—';
+  el('action').textContent='No action calculated.';
+  el('next').textContent='—';
+  el('remaining').textContent='';
+  el('progress').value=0;
+  el('timeline').replaceChildren();
+}
+
+function drawResult(weather,sowingDate,reviewDate){
+  const expected=daysBetween(sowingDate,reviewDate)+1;
+  const complete=weather.length===expected&&weather.every((day,index)=>
+    day.date===addDays(sowingDate,index)
+  );
+  if(!complete){
+    clearResults();
+    el('error').textContent='Weather data is missing for part of this date range, so the stage was not calculated.';
+    return;
+  }
+  el('error').textContent='';
+  const result=calculate(weather,data.stages,sowingDate,reviewDate);
+  const stage=result.stage;
+  el('gdd').textContent=stage?result.gdd.toFixed(1):'—';
+  el('bbch').textContent=stage?'BBCH '+String(stage.bbch).padStart(2,'0'):'—';
+  el('phase').textContent=stage?.name||'Select valid dates';
+  el('days').textContent=stage?result.timeline.length:'—';
+  el('action').textContent=stage?(stage.action&&stage.action!=='—'?stage.action:'No specific action listed for this stage. Continue field observations.'):'No action calculated.';
+  const next=stage&&data.stages.find(item=>item.threshold>stage.threshold);
+  el('next').textContent=next?`BBCH ${String(next.bbch).padStart(2,'0')} · ${next.name}`:stage?'Final stage in the technological card':'—';
+  el('remaining').textContent=next?`${(next.threshold-result.gdd).toFixed(1)} °C·days remaining to the ${next.threshold} GDD threshold.`:'';
+  el('progress').value=next?Math.min(100,100*(result.gdd-stage.threshold)/(next.threshold-stage.threshold)):stage?100:0;
+  el('timeline').replaceChildren();
+  let last=-1;
+  for(const day of result.timeline){
+    if(day.stage.bbch===last)continue;
+    last=day.stage.bbch;
+    const row=document.createElement('tr');
+    for(const text of [fmt(day.date),String(day.stage.bbch).padStart(2,'0'),day.gdd.toFixed(1),day.stage.name]){
+      const cell=document.createElement('td');
+      cell.textContent=text;
+      row.append(cell);
+    }
+    el('timeline').append(row);
+  }
+}
+
+let activeRequest=0;
+async function draw(){
+  const requestId=++activeRequest;
+  const sowingDate=el('sowing').value;
+  const reviewDate=el('review').value;
+  const today=todayInKyiv();
+  el('error').textContent='';
+  if(!sowingDate||!reviewDate||sowingDate>reviewDate){
+    clearResults();
+    el('error').textContent='Choose a review date on or after the sowing date.';
+    return;
+  }
+  if(reviewDate>addDays(today,15)){
+    clearResults();
+    el('error').textContent=`Forecasts are available up to ${fmt(addDays(today,15))}. Choose an earlier review date.`;
+    return;
+  }
+  clearResults('Loading weather…');
+  el('error').textContent='Loading daily weather for Lyuten’ka…';
+  try{
+    const weather=await loadWeather(sowingDate,reviewDate,today);
+    if(requestId!==activeRequest)return;
+    drawResult(weather,sowingDate,reviewDate);
+  }catch(error){
+    if(requestId!==activeRequest)return;
+    clearResults();
+    el('error').textContent=`Weather could not be loaded: ${error.message}. Check your connection and try changing a date again.`;
+  }
+}
+
+for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
+draw();
