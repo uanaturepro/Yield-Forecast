@@ -112,15 +112,6 @@ function applyLocation(latitude,longitude,label){
   draw();
 }
 
-function resetLocation(){
-  fieldLocation={...defaultLocation};
-  try{localStorage.removeItem(locationStorageKey);}catch{}
-  el('location-query').value='50.258679, 34.043516';
-  el('active-location').textContent=fieldLocation.label;
-  el('location-status').textContent='Pilot field restored.';
-  draw();
-}
-
 function clearResults(message=''){
   el('gdd').textContent='—';
   el('bbch').textContent='—';
@@ -210,7 +201,6 @@ el('location-form').addEventListener('submit',event=>{
   const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
   applyLocation(coordinates.latitude,coordinates.longitude,label);
 });
-el('reset-location').addEventListener('click',resetLocation);
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
 el('active-location').textContent=fieldLocation.label;
 for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
