@@ -8,8 +8,10 @@ export default {
     if(!asset)return new Response('Not found',{status:404});
     let body=asset.body;
     if(assetPath==='/index.html'){
-      const config=JSON.stringify({googleMapsApiKey:env?.GOOGLE_MAPS_API_KEY||''}).replace(/</g,'\\u003c');
-      body=body.replace('</head>',`<script>window.YIELD_FORECAST_CONFIG=${config};</script></head>`);
+      const apiKey=String(env?.GOOGLE_MAPS_API_KEY||'').replace(/[&<>"']/g,char=>({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[char]);
+      body=body.replace('</head>',`<meta name="google-maps-api-key" content="${apiKey}"></head>`);
     }
     return new Response(body,{headers:{'content-type':asset.type,'cache-control':'no-cache'}});
   }

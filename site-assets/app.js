@@ -109,7 +109,7 @@ function applyLocation(latitude,longitude,label,status='Field location updated.'
 }
 
 async function lookUpPlaceName(latitude,longitude,lookupId){
-  const apiKey=window.YIELD_FORECAST_CONFIG?.googleMapsApiKey;
+  const apiKey=document.querySelector('meta[name="google-maps-api-key"]')?.content;
   if(!apiKey){
     el('location-status').textContent='Google place-name lookup is not configured yet. Weather still uses your coordinates.';
     return;
