@@ -5,7 +5,23 @@ const data=await fetch('./data.json').then(r=>{
   if(!r.ok)throw Error('Unable to load the technological card');
   return r.json();
 });
-const location={latitude:50.258679,longitude:34.043516};
+const defaultLocation={
+  latitude:50.258679,
+  longitude:34.043516,
+  label:'Lyuten’ka, Poltava Oblast, Ukraine'
+};
+const locationStorageKey='yield-forecast-field-location';
+function readSavedLocation(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(locationStorageKey));
+    if(Number.isFinite(saved?.latitude)&&Number.isFinite(saved?.longitude)
+      &&Math.abs(saved.latitude)<=90&&Math.abs(saved.longitude)<=180){
+      return {...saved,label:saved.label||`${saved.latitude.toFixed(6)}, ${saved.longitude.toFixed(6)}`};
+    }
+  }catch{}
+  return {...defaultLocation};
+}
+let fieldLocation=readSavedLocation();
 const timezone='Europe/Kyiv';
 const dayMs=86400000;
 const weatherCache=new Map();
@@ -26,7 +42,10 @@ function todayInKyiv(){
 
 async function requestWeather(endpoint,params){
   const url=new URL(endpoint);
-  for(const [key,value] of Object.entries({...location,...params,
+  for(const [key,value] of Object.entries({
+    latitude:fieldLocation.latitude,
+    longitude:fieldLocation.longitude,
+    ...params,
     daily:'temperature_2m_mean,precipitation_sum',
     temperature_unit:'celsius',timezone
   }))url.searchParams.set(key,value);
@@ -72,6 +91,34 @@ async function loadWeather(sowingDate,reviewDate,today){
   const periods=await Promise.all(requests);
   return periods.flat().filter(day=>day.date>=sowingDate&&day.date<=reviewDate)
     .sort((a,b)=>a.date.localeCompare(b.date));
+}
+
+function parseCoordinates(value){
+  const text=value.trim();
+  const match=text.match(/(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/);
+  if(!match)return null;
+  const latitude=Number(match[1]);
+  const longitude=Number(match[2]);
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)
+    ||Math.abs(latitude)>90||Math.abs(longitude)>180)return null;
+  return {latitude,longitude};
+}
+
+function applyLocation(latitude,longitude,label){
+  fieldLocation={latitude,longitude,label};
+  try{localStorage.setItem(locationStorageKey,JSON.stringify(fieldLocation));}catch{}
+  el('active-location').textContent=label;
+  el('location-status').textContent='Field location updated.';
+  draw();
+}
+
+function resetLocation(){
+  fieldLocation={...defaultLocation};
+  try{localStorage.removeItem(locationStorageKey);}catch{}
+  el('location-query').value='50.258679, 34.043516';
+  el('active-location').textContent=fieldLocation.label;
+  el('location-status').textContent='Pilot field restored.';
+  draw();
 }
 
 function clearResults(message=''){
@@ -141,7 +188,7 @@ async function draw(){
     return;
   }
   clearResults('Loading weather…');
-  el('error').textContent='Loading daily weather for Lyuten’ka…';
+  el('error').textContent=`Loading daily weather for ${fieldLocation.label}…`;
   try{
     const weather=await loadWeather(sowingDate,reviewDate,today);
     if(requestId!==activeRequest)return;
@@ -153,5 +200,18 @@ async function draw(){
   }
 }
 
+el('location-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const coordinates=parseCoordinates(el('location-query').value);
+  if(!coordinates){
+    el('location-status').textContent='Enter valid Google Maps coordinates as latitude, longitude (for example, 50.258679, 34.043516).';
+    return;
+  }
+  const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
+  applyLocation(coordinates.latitude,coordinates.longitude,label);
+});
+el('reset-location').addEventListener('click',resetLocation);
+el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
+el('active-location').textContent=fieldLocation.label;
 for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
 draw();
