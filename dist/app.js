@@ -100,8 +100,8 @@ async function loadWeather(sowingDate,reviewDate,today){
 }
 
 function parseCoordinates(value){
-  const text=value.trim();
-  const match=text.match(/(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/);
+  const matches=[...value.matchAll(/(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/g)];
+  const match=matches.at(-1);
   if(!match)return null;
   const latitude=Number(match[1]);
   const longitude=Number(match[2]);
@@ -161,6 +161,22 @@ function formatPlaceName(result){
     find('country')
   ].filter(Boolean);
   return [...new Set(parts)].join(', ')||result.formatted_address||'';
+}
+
+function placeLookupMessage(error){
+  const message=String(error?.message||error?.code||'').toLowerCase();
+  if(message.includes('google maps rejected')||message.includes('request_denied')
+    ||message.includes('not authorized')||message.includes('referer')
+    ||message.includes('billing')||message.includes('not activated')){
+    return 'Google Maps rejected the request. Check that Maps JavaScript API and Geocoding API are enabled, billing is active, and this website is allowed for the key. Weather still uses your coordinates.';
+  }
+  if(message.includes('over_query_limit')||message.includes('quota')){
+    return 'Google Maps quota was reached. Weather still uses your coordinates.';
+  }
+  if(message.includes('did not return a place name')){
+    return 'Google Maps found no place name for these coordinates. Weather still uses your coordinates.';
+  }
+  return 'Google Maps could not return a place name. Check your connection and key settings. Weather still uses your coordinates.';
 }
 
 function clearResults(message=''){
@@ -264,7 +280,7 @@ el('location-form').addEventListener('submit',async event=>{
     el('location-status').textContent='';
   }catch(error){
     if(lookupId!==activeLocationLookup)return;
-    el('location-status').textContent='Place name unavailable. Weather still uses the coordinates you entered.';
+    el('location-status').textContent=placeLookupMessage(error);
   }
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
