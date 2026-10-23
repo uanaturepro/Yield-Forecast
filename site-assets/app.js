@@ -21,7 +21,7 @@ function readSavedLocation(){
       return {
         latitude:saved.latitude,
         longitude:saved.longitude,
-        label:saved.label||(isPilot?defaultLocation.label:`Field location (${saved.latitude.toFixed(6)}, ${saved.longitude.toFixed(6)})`)
+        label:isPilot?defaultLocation.label:`Field location (${saved.latitude.toFixed(6)}, ${saved.longitude.toFixed(6)})`
       };
     }
   }catch{}
@@ -102,7 +102,7 @@ async function loadWeather(sowingDate,reviewDate,today){
 
 function applyLocation(latitude,longitude,label,status='Field location updated.'){
   fieldLocation={latitude,longitude,label};
-  try{localStorage.setItem(locationStorageKey,JSON.stringify({latitude,longitude,label}));}catch{}
+  try{localStorage.setItem(locationStorageKey,JSON.stringify({latitude,longitude}));}catch{}
   el('active-location').textContent=label;
   el('location-status').textContent=status;
   draw();
@@ -126,7 +126,6 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
     const label=getGoogleAdministrativeLabel(results);
     if(!label)throw Error('No place name was returned.');
     fieldLocation={...fieldLocation,label};
-    try{localStorage.setItem(locationStorageKey,JSON.stringify(fieldLocation));}catch{}
     el('active-location').textContent=label;
     el('location-status').textContent='Place name found by Google Maps. Weather still uses your coordinates.';
   }catch(error){
