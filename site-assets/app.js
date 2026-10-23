@@ -1,4 +1,4 @@
-import {calculate} from './model.js';
+import {calculate,parseCoordinates} from './model.js';
 
 const el=id=>document.getElementById(id);
 const data=await fetch('./data.json').then(r=>{
@@ -98,17 +98,6 @@ async function loadWeather(sowingDate,reviewDate,today){
     .sort((a,b)=>a.date.localeCompare(b.date));
 }
 
-function parseCoordinates(value){
-  const matches=[...value.matchAll(/(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)/g)];
-  const match=matches.at(-1);
-  if(!match)return null;
-  const latitude=Number(match[1]);
-  const longitude=Number(match[2]);
-  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)
-    ||Math.abs(latitude)>90||Math.abs(longitude)>180)return null;
-  return {latitude,longitude};
-}
-
 function applyLocation(latitude,longitude,label,status='Field location updated.'){
   fieldLocation={latitude,longitude,label};
   try{localStorage.setItem(locationStorageKey,JSON.stringify({latitude,longitude}));}catch{}
@@ -196,37 +185,15 @@ async function draw(){
   }
 }
 
-let activeLocationLookup=0;
-el('location-form').addEventListener('submit',async event=>{
+el('location-form').addEventListener('submit',event=>{
   event.preventDefault();
-  const input=el('location-query').value.trim();
-  const isLink=/^https?:\/\//i.test(input);
-  if(!isLink){
-    const coordinates=parseCoordinates(input);
-    if(!coordinates){
-      el('location-status').textContent='Paste a Google Maps share link or enter latitude, longitude.';
-      return;
-    }
-    ++activeLocationLookup;
-    const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
-    applyLocation(coordinates.latitude,coordinates.longitude,label,'Coordinates updated. Paste a Google Maps link to show the place name.');
+  const coordinates=parseCoordinates(el('location-query').value);
+  if(!coordinates){
+    el('location-status').textContent='Enter latitude, longitude as two numbers. Example: 48.178259, 33.121462.';
     return;
   }
-  const lookupId=++activeLocationLookup;
-  el('location-status').textContent='Reading the Google Maps link…';
-  try{
-    const response=await fetch('/api/resolve-maps-link',{
-      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:input})
-    });
-    const result=await response.json();
-    if(!response.ok)throw Error(result.error||'Could not read this Google Maps link.');
-    if(lookupId!==activeLocationLookup)return;
-    const label=result.label||`Field location (${result.latitude.toFixed(6)}, ${result.longitude.toFixed(6)})`;
-    applyLocation(result.latitude,result.longitude,label,'Google Maps location applied.');
-  }catch(error){
-    if(lookupId!==activeLocationLookup)return;
-    el('location-status').textContent=error.message||'Could not read this Google Maps link. Check that it points to a pinned place.';
-  }
+  const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
+  applyLocation(coordinates.latitude,coordinates.longitude,label,'Coordinates updated.');
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
 el('active-location').textContent=fieldLocation.label;
