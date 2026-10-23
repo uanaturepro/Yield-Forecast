@@ -142,16 +142,23 @@ function getGoogleGeocoder(apiKey){
   if(window.google?.maps?.Geocoder)return Promise.resolve(new window.google.maps.Geocoder());
   if(googleGeocoderPromise)return googleGeocoderPromise;
   googleGeocoderPromise=new Promise((resolve,reject)=>{
+    const callbackName='__yieldForecastGoogleMapsReady';
     const script=document.createElement('script');
     const url=new URL('https://maps.googleapis.com/maps/api/js');
     url.searchParams.set('key',apiKey);
     url.searchParams.set('loading','async');
+    url.searchParams.set('callback',callbackName);
     script.src=url.toString();
     script.async=true;
-    script.onload=()=>window.google?.maps?.Geocoder
-      ?resolve(new window.google.maps.Geocoder())
-      :reject(Error('Google Maps did not load.'));
-    script.onerror=()=>reject(Error('Google Maps did not load.'));
+    window[callbackName]=()=>{
+      delete window[callbackName];
+      const Geocoder=window.google?.maps?.Geocoder;
+      Geocoder?resolve(new Geocoder()):reject(Error('Google Maps did not initialize.'));
+    };
+    script.onerror=()=>{
+      delete window[callbackName];
+      reject(Error('Google Maps did not load.'));
+    };
     document.head.append(script);
   });
   return googleGeocoderPromise;
