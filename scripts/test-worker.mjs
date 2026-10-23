@@ -24,6 +24,18 @@ try{
     label:"Dolyns'kyi district, Kirovohrad Oblast, Ukraine",
     url:'https://www.google.com/maps/place/Dolyns%27kyi+district,+Kirovohrad+Oblast,+Ukraine/@48.16458,33.109277,12z'
   });
+  const direct=await worker.fetch(new Request('https://yield-forecast.test/api/resolve-maps-link',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      url:'https://www.google.com/maps/place/Test+Field,+Ukraine/@48.178259,33.121462,14z'
+    })
+  }));
+  assert.equal(direct.status,200);
+  assert.deepEqual(await direct.json(),{
+    latitude:48.178259,
+    longitude:33.121462,
+    label:'Test Field, Ukraine',
+    url:'https://www.google.com/maps/place/Test+Field,+Ukraine/@48.178259,33.121462,14z'
+  });
   const invalid=await worker.fetch(new Request('https://yield-forecast.test/api/resolve-maps-link',{
     method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:'https://example.com'})
   }));

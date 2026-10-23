@@ -51,6 +51,11 @@ async function expandGoogleMapsLink(input){
     return {error:'Use an https Google Maps link, such as maps.app.goo.gl.'};
   }
 
+  const directCoordinates=findCoordinates(target);
+  if(directCoordinates){
+    return {...directCoordinates,label:findLabel(target,directCoordinates),url:target.href};
+  }
+
   for(let redirects=0;redirects<7;redirects++){
     if(!isGoogleMapsHost(target.hostname))return {error:'The link redirected outside Google Maps.'};
     let response;
@@ -63,6 +68,9 @@ async function expandGoogleMapsLink(input){
       try{target=new URL(location,target);}
       catch{return {error:'Google Maps returned an invalid share-link destination.'};}
       continue;
+    }
+    if(response.status===429){
+      return {error:'Google is rate-limiting this short link. Open it in Google Maps, copy the full map URL from your browser address bar, and paste that URL here.'};
     }
     if(!response.ok)return {error:`Google Maps could not open this link (HTTP ${response.status}).`};
     break;
