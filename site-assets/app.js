@@ -227,6 +227,14 @@ function drawResult(weather,sowingDate,reviewDate){
 let activeRequest=0;
 async function draw(){
   const requestId=++activeRequest;
+  const crop=el('crop').value;
+  if(crop!=='corn'){
+    clearResults('Protocol pending');
+    el('error').textContent='';
+    el('crop-status').textContent=`The ${el('crop').selectedOptions[0].text} growth model and recommendations will be added after its source protocol is reviewed.`;
+    return;
+  }
+  el('crop-status').textContent='Corn model · GDD and BBCH thresholds from the pilot technological card.';
   const sowingDate=el('sowing').value;
   const reviewDate=el('review').value;
   const today=todayInKyiv();
@@ -268,5 +276,6 @@ el('location-form').addEventListener('submit',event=>{
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
 el('active-location').textContent=fieldLocation.label;
+el('crop').addEventListener('change',draw);
 for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
 draw();
