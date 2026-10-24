@@ -103,7 +103,7 @@ async function loadWeather(sowingDate,reviewDate,today){
 function applyLocation(latitude,longitude,label,status='Field location updated.'){
   fieldLocation={latitude,longitude,label};
   try{localStorage.setItem(locationStorageKey,JSON.stringify({latitude,longitude}));}catch{}
-  el('active-location').textContent=label;
+  if(el('active-location'))el('active-location').textContent=label;
   el('location-status').textContent=status;
   draw();
 }
@@ -126,7 +126,7 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
     const label=getGoogleAdministrativeLabel(results);
     if(!label)throw Error('No place name was returned.');
     fieldLocation={...fieldLocation,label};
-    el('active-location').textContent=label;
+    if(el('active-location'))el('active-location').textContent=label;
     el('location-status').textContent='Place name found by Google Maps. Weather still uses your coordinates.';
   }catch(error){
     if(lookupId!==activePlaceLookup)return;
@@ -275,7 +275,7 @@ el('location-form').addEventListener('submit',event=>{
   lookUpPlaceName(coordinates.latitude,coordinates.longitude,lookupId);
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
-el('active-location').textContent=fieldLocation.label;
+if(el('active-location'))el('active-location').textContent=fieldLocation.label;
 el('crop').addEventListener('change',draw);
 for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
 draw();
