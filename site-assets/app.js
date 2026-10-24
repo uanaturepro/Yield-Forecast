@@ -127,7 +127,7 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
     if(!label)throw Error('No place name was returned.');
     fieldLocation={...fieldLocation,label};
     if(el('active-location'))el('active-location').textContent=label;
-    el('location-status').textContent='Place name found by Google Maps. Weather still uses your coordinates.';
+    el('location-status').textContent=`${label}. Weather uses your coordinates.`;
   }catch(error){
     if(lookupId!==activePlaceLookup)return;
     el('location-status').textContent=error.message==='REQUEST_DENIED'
