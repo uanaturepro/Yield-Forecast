@@ -1,59 +1,59 @@
 <!doctype html>
-<html lang="en">
+<html lang="uk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Yield Forecast · Crop planner</title>
+  <title>Прогноз урожайності · планування культур</title>
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#24392e;font:16px system-ui,sans-serif}header{background:#233e30;color:#f5f4e8;padding:24px 6%;display:flex;justify-content:space-between;align-items:center}header b{font-size:21px}header span{color:#c5d4b8;font-size:13px}main{max-width:1280px;margin:auto;padding:38px 24px}small,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#6a7a62}h1{font:44px Georgia,serif;margin:12px 0}h2{font:27px Georgia,serif;margin:0 0 16px}p{line-height:1.6}.intro{max-width:720px;color:#657360}.panel{background:white;border:1px solid #dde2d5;border-radius:14px;padding:25px;margin-top:24px}.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:22px 24px}.controls>*{min-width:0;width:100%}label{display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:600;text-align:center}.location{grid-column:1/-1;min-width:0;width:100%}.location-search{position:relative;display:flex;width:100%}.location-search input{width:100%;min-width:0;padding-right:76px}.location-search button{position:absolute;right:5px;top:5px;bottom:5px;height:auto!important;padding:0 20px;border:0;background:#e8eddf}.location-note{margin:8px 0 0;text-align:left}.location-note strong{font-weight:600}.controls>label{grid-column:span 2}.controls>label select,.controls>label input,.location-search input{height:56px;width:100%}input,select,button{font:inherit;border:1px solid #cbd4c2;background:#fafbf7;border-radius:8px;padding:14px;color:#24392e}input:focus,button:focus,select:focus{outline:2px solid #6e8b55;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.metric{padding:24px;background:#e8eddf;border-radius:12px}.value{font:42px Georgia,serif;margin:10px 0}.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}.action{padding:18px;border-left:3px solid #889f58;background:#f4f6ec;line-height:1.6}.muted{color:#687361;font-size:14px}.pill{border-radius:20px;background:#e6ecd9;padding:6px 12px;font-size:12px;display:inline-block;width:max-content}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:13px 8px;border-bottom:1px solid #e5e8df}th{color:#75816e;font-size:12px}progress{width:100%;height:12px;accent-color:#688144;margin:18px 0}details{margin-top:20px}summary{cursor:pointer}footer{padding:25px 0;color:#78816e;font-size:12px}#error{color:#994025;min-height:1.5em}a{color:#45663a}button{cursor:pointer}@media(max-width:700px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.location{grid-column:1/-1}.controls>label{grid-column:span 1}}@media(max-width:520px){h1{font-size:34px}.metrics,.grid,.controls{grid-template-columns:1fr}.location{grid-column:1}.controls>label{grid-column:1}header span{display:none}}
+    *{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#24392e;font:16px system-ui,sans-serif}header{background:#233e30;color:#f5f4e8;padding:24px 6%;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header b{font-size:21px}header span{color:#c5d4b8;font-size:13px}.language-switch{display:flex;gap:6px}.language-switch button{padding:7px 10px;border-color:#71866f;background:transparent;color:#f5f4e8;font-size:13px}.language-switch button[aria-pressed=true]{background:#e8eddf;color:#24392e}main{max-width:1280px;margin:auto;padding:38px 24px}small,.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#6a7a62}h1{font:44px Georgia,serif;margin:12px 0}h2{font:27px Georgia,serif;margin:0 0 16px}p{line-height:1.6}.intro{max-width:720px;color:#657360}.panel{background:white;border:1px solid #dde2d5;border-radius:14px;padding:25px;margin-top:24px}.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:start;gap:22px 24px}.controls>*{min-width:0;width:100%}label{display:flex;flex-direction:column;gap:9px;font-size:15px;font-weight:600;text-align:center}.location{grid-column:1/-1;min-width:0;width:100%}.location-search{position:relative;display:flex;width:100%}.location-search input{width:100%;min-width:0;padding-right:76px}.location-search button{position:absolute;right:5px;top:5px;bottom:5px;height:auto!important;padding:0 20px;border:0;background:#e8eddf}.location-note{margin:8px 0 0;text-align:left}.location-note strong{font-weight:600}.controls>label{grid-column:span 2}.controls>label select,.controls>label input,.location-search input{height:56px;width:100%}input,select,button{font:inherit;border:1px solid #cbd4c2;background:#fafbf7;border-radius:8px;padding:14px;color:#24392e}input:focus,button:focus,select:focus{outline:2px solid #6e8b55;outline-offset:3px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}.metric{padding:24px;background:#e8eddf;border-radius:12px}.value{font:42px Georgia,serif;margin:10px 0}.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:22px}.action{padding:18px;border-left:3px solid #889f58;background:#f4f6ec;line-height:1.6}.muted{color:#687361;font-size:14px}.pill{border-radius:20px;background:#e6ecd9;padding:6px 12px;font-size:12px;display:inline-block;width:max-content}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:13px 8px;border-bottom:1px solid #e5e8df}th{color:#75816e;font-size:12px}progress{width:100%;height:12px;accent-color:#688144;margin:18px 0}details{margin-top:20px}summary{cursor:pointer}footer{padding:25px 0;color:#78816e;font-size:12px}#error{color:#994025;min-height:1.5em}a{color:#45663a}button{cursor:pointer}@media(max-width:700px){.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.location{grid-column:1/-1}.controls>label{grid-column:span 1}}@media(max-width:520px){h1{font-size:34px}.metrics,.grid,.controls{grid-template-columns:1fr}.location{grid-column:1}.controls>label{grid-column:1}header span{display:none}}
   </style>
 </head>
 <body>
-  <header><b>Yield Forecast <span> / CROP PLANNER</span></b><span>Technological card · First prototype</span></header>
+  <header><b data-i18n="brand">Прогноз урожайності <span> / ПЛАНУВАННЯ КУЛЬТУР</span></b><span data-i18n="headerNote">Технологічна карта · перший прототип</span><nav class="language-switch" aria-label="Мова"><button type="button" id="language-uk" aria-pressed="true">Українська</button><button type="button" id="language-en" aria-pressed="false">English</button></nav></header>
   <main>
-    <div class="eyebrow">Farming Season Planning</div>
-    <h1>Know the stage. Plan the next action.</h1>
-    <p class="intro">Track crop development from accumulated growing degree days. Actions are triggered by the estimated BBCH stage in the selected crop’s technological protocol.</p>
+    <div class="eyebrow" data-i18n="season">Планування сільськогосподарського сезону</div>
+    <h1 data-i18n="headline">Знайте фазу розвитку. Плануйте наступну дію.</h1>
+    <p class="intro" data-i18n="intro">Відстежуйте розвиток культури за накопиченими градусо-днями (GDD). Рекомендації визначаються за орієнтовною фазою BBCH і технологічним протоколом обраної культури.</p>
 
     <section class="panel controls">
       <form id="location-form" class="location">
-        <label for="location-query">Your Field</label>
+        <label for="location-query" data-i18n="field">Ваше поле</label>
         <div class="location-search">
-          <input id="location-query" type="text" inputmode="decimal" autocomplete="off" placeholder="48.178259, 33.121462" aria-label="Latitude, longitude coordinates" aria-describedby="location-hint location-status">
-          <button type="submit">Go</button>
+          <input id="location-query" type="text" inputmode="decimal" autocomplete="off" placeholder="48.178259, 33.121462" aria-label="Координати: широта, довгота" aria-describedby="location-hint location-status">
+          <button type="submit" data-i18n="go">Перейти</button>
         </div>
-        <p id="location-hint" class="muted location-note">Enter latitude, longitude from Google Maps. Example: 48.178259, 33.121462.</p>
+        <p id="location-hint" class="muted location-note" data-i18n="fieldHint">Введіть широту й довготу з Google Maps. Приклад: 48.178259, 33.121462.</p>
         <p id="location-status" class="muted location-note" role="status" aria-live="polite"></p>
       </form>
-      <label class="crop-field">Your Crop<select id="crop" aria-describedby="crop-status"><option value="corn">Corn</option><option value="wheat">Wheat</option><option value="soybeans">Soybeans</option><option value="sunflower">Sunflower</option><option value="sugar-beet">Sugar beet</option><option value="rapeseed">Rapeseed</option></select></label>
-      <label>Your Sowing Date<input id="sowing" type="date" value="2026-04-20"></label>
-      <label>Your Monitoring Date<input id="review" type="date" value="2026-06-01"></label>
+      <label class="crop-field"><span data-i18n="crop">Ваша культура</span><select id="crop" aria-describedby="crop-status"><option value="corn">Кукурудза</option><option value="wheat">Пшениця</option><option value="soybeans">Соя</option><option value="sunflower">Соняшник</option><option value="sugar-beet">Цукровий буряк</option><option value="rapeseed">Ріпак</option></select></label>
+      <label><span data-i18n="sowing">Дата сівби</span><input id="sowing" type="date" value="2026-04-20"></label>
+      <label><span data-i18n="monitoring">Дата моніторингу</span><input id="review" type="date" value="2026-06-01"></label>
     </section>
     <p id="crop-status" class="muted" role="status" aria-live="polite"></p>
     <p id="error" role="status" aria-live="polite"></p>
 
     <div class="metrics" aria-live="polite">
-      <div class="metric"><small>Accumulated GDD</small><div class="value" id="gdd">—</div><span class="muted">°C·days · base 10°C</span></div>
-      <div class="metric"><small>Estimated stage</small><div class="value" id="bbch">—</div><span class="muted" id="phase"></span></div>
-      <div class="metric"><small>Days from sowing</small><div class="value" id="days">—</div><span class="muted">Including the sowing day</span></div>
+      <div class="metric"><small data-i18n="gddLabel">Накопичено GDD</small><div class="value" id="gdd">—</div><span class="muted" data-i18n="gddUnit">°C·днів · базова температура 10°C</span></div>
+      <div class="metric"><small data-i18n="stageLabel">Орієнтовна фаза</small><div class="value" id="bbch">—</div><span class="muted" id="phase"></span></div>
+      <div class="metric"><small data-i18n="daysLabel">Днів від сівби</small><div class="value" id="days">—</div><span class="muted" data-i18n="daysNote">Включно з днем сівби</span></div>
     </div>
 
     <div class="grid">
-      <section class="panel"><span class="pill">CURRENT STAGE</span><h2 style="margin-top:16px">Recommended action</h2><div class="action" id="action"></div><p class="muted">Original Ukrainian wording from your card. Treatment recommendations require agronomic review before farmer release.</p></section>
-      <section class="panel"><h2>Next stage</h2><div id="next"></div><progress id="progress" max="100" value="0"></progress><p class="muted" id="remaining"></p><p class="muted">Weather is estimated from regional models, not measured at the field. Review dates can use forecasts up to 16 days ahead.</p></section>
+      <section class="panel"><span class="pill" data-i18n="currentStage">ПОТОЧНА ФАЗА</span><h2 style="margin-top:16px" data-i18n="actionTitle">Рекомендована дія</h2><div class="action" id="action"></div><p class="muted" data-i18n="actionNote">Формулювання з технологічної карти. Рекомендації щодо обробок потребують перевірки агрономом перед використанням.</p></section>
+      <section class="panel"><h2 data-i18n="nextStage">Наступна фаза</h2><div id="next"></div><progress id="progress" max="100" value="0"></progress><p class="muted" id="remaining"></p><p class="muted" data-i18n="weatherNote">Погода оцінюється за регіональними моделями, а не вимірюється безпосередньо на полі. Прогноз доступний на період до 16 днів.</p></section>
     </div>
 
     <section class="panel">
-      <h2>Development timeline</h2>
-      <p class="muted">Each row marks the first day a new BBCH stage was reached.</p>
-      <div style="overflow:auto"><table><thead><tr><th>DATE</th><th>BBCH</th><th>GDD</th><th>STAGE</th></tr></thead><tbody id="timeline"></tbody></table></div>
+      <h2 data-i18n="timeline">Динаміка розвитку</h2>
+      <p class="muted" data-i18n="timelineNote">Кожен рядок показує перший день досягнення нової фази BBCH.</p>
+      <div style="overflow:auto"><table><thead><tr><th data-i18n="date">ДАТА</th><th>BBCH</th><th>GDD</th><th data-i18n="stage">ФАЗА</th></tr></thead><tbody id="timeline"></tbody></table></div>
       <details>
-        <summary>How the calculation works</summary>
-        <p>Daily GDD = max(0, daily average temperature − 10°C). Accumulation starts on the selected sowing date, including that day. BBCH is the stage with the largest average GDD threshold that has been reached. Actions follow that stage. Thresholds come directly from the technological card; the stage estimate can be refined later.</p>
-        <p>Weather data comes from Open-Meteo. BBCH is an estimate and has not been checked against field observations.</p>
+        <summary data-i18n="howTitle">Як працює розрахунок</summary>
+        <p data-i18n="howText">Щоденний GDD = max(0, середня добова температура − 10°C). Накопичення починається з обраної дати сівби включно. BBCH визначається за найбільшим досягнутим порогом GDD з технологічної карти; фазу можна уточнювати за польовими спостереженнями.</p>
+        <p data-i18n="weatherSource">Дані про погоду надходять від Open-Meteo. BBCH є оцінкою і ще не перевірений за польовими спостереженнями.</p>
       </details>
     </section>
-    <footer>Weather data by <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0). · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms of Use</a> · Yield Forecast · Crop development prototype · No numerical yield estimate yet</footer>
+    <footer><span data-i18n="footerWeather">Погодні дані:</span> <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0). · <a href="/privacy.html" data-i18n="privacy">Конфіденційність</a> · <a href="/terms.html" data-i18n="terms">Умови використання</a> · Yield Forecast · <span data-i18n="footerNote">прототип розвитку культур · числовий прогноз урожайності ще не реалізовано</span></footer>
   </main>
   <script type="module" src="app.js"></script>
 </body>

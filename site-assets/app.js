@@ -1,6 +1,14 @@
 import {calculate,parseCoordinates} from './model.js';
 
 const el=id=>document.getElementById(id);
+const translations={
+  uk:{loading:'Завантаження погоди…',chooseDates:'Оберіть дату моніторингу не раніше дати сівби.',forecastLimit:'Прогноз доступний до {date}. Оберіть ранішу дату моніторингу.',loadingWeather:'Завантажуємо щоденні погодні дані для координат поля…',missingWeather:'За цей період бракує погодних даних, тому фазу не розраховано.',weatherError:'Не вдалося завантажити погоду: {error}. Перевірте з’єднання та спробуйте змінити дату.',pending:'Протокол ще не додано',cropPending:'Модель розвитку та рекомендації для культури «{crop}» буде додано після перевірки джерел.',cornModel:'Модель кукурудзи · пороги GDD і BBCH з пілотної технологічної карти.',noAction:'Для цієї фази окрему дію не зазначено. Продовжуйте польові спостереження.',noCalculation:'Розрахунок дії не виконано.',nextFinal:'Остання фаза технологічної карти',remaining:'До порога {threshold} GDD залишилося {amount} °C·днів.',placeSetup:'Пошук назви місця в Google ще не налаштовано. Погода використовує ваші координати.',placeFound:'{place}. Погода використовує ваші координати.',googleDenied:'Google відхилив запит. Перевірте доступ до API, оплату та обмеження ключа. Погода використовує ваші координати.',googleLimit:'Досягнуто ліміт запитів Google. Погода використовує ваші координати.',placeUnavailable:'Назву місця не вдалося отримати. Погода використовує ваші координати.',invalidCoordinates:'Введіть широту й довготу двома числами. Приклад: 48.178259, 33.121462.',coordinatesUpdated:'Координати оновлено. Шукаємо назву місця…',fieldUpdated:'Місце поля оновлено.',finalStage:'Остання фаза технологічної карти',validDates:'Оберіть коректні дати'},
+  en:{loading:'Loading weather…',chooseDates:'Choose a monitoring date on or after the sowing date.',forecastLimit:'Forecasts are available up to {date}. Choose an earlier monitoring date.',loadingWeather:'Loading daily weather for the field coordinates…',missingWeather:'Weather data is missing for part of this date range, so the stage was not calculated.',weatherError:'Weather could not be loaded: {error}. Check your connection and try changing a date.',pending:'Protocol pending',cropPending:'The {crop} growth model and recommendations will be added after its source data is reviewed.',cornModel:'Corn model · GDD and BBCH thresholds from the pilot technological card.',noAction:'No specific action is listed for this stage. Continue field observations.',noCalculation:'No action calculated.',nextFinal:'Final stage in the technological card',remaining:'{amount} °C·days remaining to the {threshold} GDD threshold.',placeSetup:'Google place-name lookup is not configured yet. Weather uses your coordinates.',placeFound:'{place}. Weather uses your coordinates.',googleDenied:'Google rejected the request. Check API access, billing, and key restrictions. Weather uses your coordinates.',googleLimit:'Google lookup limit reached. Weather uses your coordinates.',placeUnavailable:'Place name unavailable. Weather uses your coordinates.',invalidCoordinates:'Enter latitude, longitude as two numbers. Example: 48.178259, 33.121462.',coordinatesUpdated:'Coordinates updated. Looking up the place name…',fieldUpdated:'Field location updated.',finalStage:'Final stage in the technological card',validDates:'Choose valid dates'}
+};
+let language='uk';
+function message(key,values={}){return (translations[language][key]||translations.uk[key]||key).replace(/\{(\w+)\}/g,(_,name)=>values[name]??'');}
+const uiText={uk:{brand:'Прогноз урожайності <span> / ПЛАНУВАННЯ КУЛЬТУР</span>',headerNote:'Технологічна карта · перший прототип',season:'Планування сільськогосподарського сезону',headline:'Знайте фазу розвитку. Плануйте наступну дію.',intro:'Відстежуйте розвиток культури за накопиченими градусо-днями (GDD). Рекомендації визначаються за орієнтовною фазою BBCH і технологічним протоколом обраної культури.',field:'Ваше поле',go:'Перейти',fieldHint:'Введіть широту й довготу з Google Maps. Приклад: 48.178259, 33.121462.',crop:'Ваша культура',sowing:'Дата сівби',monitoring:'Дата моніторингу',gddLabel:'Накопичено GDD',gddUnit:'°C·днів · базова температура 10°C',stageLabel:'Орієнтовна фаза',daysLabel:'Днів від сівби',daysNote:'Включно з днем сівби',currentStage:'ПОТОЧНА ФАЗА',actionTitle:'Рекомендована дія',actionNote:'Формулювання з технологічної карти. Рекомендації щодо обробок потребують перевірки агрономом перед використанням.',nextStage:'Наступна фаза',weatherNote:'Погода оцінюється за регіональними моделями, а не вимірюється безпосередньо на полі. Прогноз доступний на період до 16 днів.',timeline:'Динаміка розвитку',timelineNote:'Кожен рядок показує перший день досягнення нової фази BBCH.',date:'ДАТА',stage:'ФАЗА',howTitle:'Як працює розрахунок',howText:'Щоденний GDD = max(0, середня добова температура − 10°C). Накопичення починається з обраної дати сівби включно. BBCH визначається за найбільшим досягнутим порогом GDD з технологічної карти; фазу можна уточнювати за польовими спостереженнями.',weatherSource:'Дані про погоду надходять від Open-Meteo. BBCH є оцінкою і ще не перевірений за польовими спостереженнями.',footerWeather:'Погодні дані:',privacy:'Конфіденційність',terms:'Умови використання',footerNote:'прототип розвитку культур · числовий прогноз урожайності ще не реалізовано'},en:{brand:'Yield Forecast <span> / CROP PLANNER</span>',headerNote:'Technological card · first prototype',season:'Farming Season Planning',headline:'Know the stage. Plan the next action.',intro:'Track crop development from accumulated growing degree days (GDD). Recommendations are based on the estimated BBCH stage and the selected crop’s technological protocol.',field:'Your Field',go:'Go',fieldHint:'Enter latitude, longitude from Google Maps. Example: 48.178259, 33.121462.',crop:'Your Crop',sowing:'Your Sowing Date',monitoring:'Your Monitoring Date',gddLabel:'Accumulated GDD',gddUnit:'°C·days · base temperature 10°C',stageLabel:'Estimated stage',daysLabel:'Days from sowing',daysNote:'Including the sowing day',currentStage:'CURRENT STAGE',actionTitle:'Recommended action',actionNote:'Wording from the technological card. Treatment recommendations require agronomic review before use.',nextStage:'Next stage',weatherNote:'Weather is estimated from regional models, not measured at the field. Forecasts are available up to 16 days ahead.',timeline:'Development timeline',timelineNote:'Each row marks the first day a new BBCH stage was reached.',date:'DATE',stage:'STAGE',howTitle:'How the calculation works',howText:'Daily GDD = max(0, daily average temperature − 10°C). Accumulation starts on the selected sowing date, including that day. BBCH is selected using the highest reached GDD threshold in the technological card; field observations can refine the estimate.',weatherSource:'Weather data comes from Open-Meteo. BBCH is an estimate and has not been checked against field observations.',footerWeather:'Weather data by',privacy:'Privacy',terms:'Terms of Use',footerNote:'Crop development prototype · no numerical yield forecast yet'}};
+function setLanguage(next){language=next;document.documentElement.lang=next;document.title=next==='uk'?'Прогноз урожайності · планування культур':'Yield Forecast · Crop planner';document.querySelectorAll('[data-i18n]').forEach(node=>{const key=node.dataset.i18n;node.innerHTML=uiText[next][key]||uiText.uk[key];});const crops=next==='uk'?['Кукурудза','Пшениця','Соя','Соняшник','Цукровий буряк','Ріпак']:['Corn','Wheat','Soybeans','Sunflower','Sugar beet','Rapeseed'];[...el('crop').options].forEach((option,index)=>option.textContent=crops[index]);const uk=el('language-uk'),en=el('language-en');if(uk&&en){uk.setAttribute('aria-pressed',String(next==='uk'));en.setAttribute('aria-pressed',String(next==='en'));}try{localStorage.setItem('yield-forecast-language',next);}catch{}draw();}
 const data=await fetch('./data.json').then(r=>{
   if(!r.ok)throw Error('Unable to load the technological card');
   return r.json();
@@ -111,7 +119,7 @@ function applyLocation(latitude,longitude,label,status='Field location updated.'
 async function lookUpPlaceName(latitude,longitude,lookupId){
   const apiKey=document.querySelector('meta[name="google-maps-api-key"]')?.content;
   if(!apiKey){
-    el('location-status').textContent='Google place-name lookup is not configured yet. Weather still uses your coordinates.';
+    el('location-status').textContent=message('placeSetup');
     return;
   }
   try{
@@ -127,14 +135,12 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
     if(!label)throw Error('No place name was returned.');
     fieldLocation={...fieldLocation,label};
     if(el('active-location'))el('active-location').textContent=label;
-    el('location-status').textContent=`${label}. Weather uses your coordinates.`;
+    el('location-status').textContent=message('placeFound',{place:label});
   }catch(error){
     if(lookupId!==activePlaceLookup)return;
     el('location-status').textContent=error.message==='REQUEST_DENIED'
-      ?'Google rejected the lookup. Check API access, billing, and this website’s key restriction. Weather still uses your coordinates.'
-      :error.message==='OVER_QUERY_LIMIT'
-        ?'Google lookup limit reached. Weather still uses your coordinates.'
-        :'Place name unavailable. Weather still uses your coordinates.';
+      ?message('googleDenied')
+      :error.message==='OVER_QUERY_LIMIT'?message('googleLimit'):message('placeUnavailable');
   }
 }
 
@@ -194,7 +200,7 @@ function drawResult(weather,sowingDate,reviewDate){
   );
   if(!complete){
     clearResults();
-    el('error').textContent='Weather data is missing for part of this date range, so the stage was not calculated.';
+    el('error').textContent=message('missingWeather');
     return;
   }
   el('error').textContent='';
@@ -204,10 +210,10 @@ function drawResult(weather,sowingDate,reviewDate){
   el('bbch').textContent=stage?'BBCH '+String(stage.bbch).padStart(2,'0'):'—';
   el('phase').textContent=stage?.name||'Select valid dates';
   el('days').textContent=stage?result.timeline.length:'—';
-  el('action').textContent=stage?(stage.action&&stage.action!=='—'?stage.action:'No specific action listed for this stage. Continue field observations.'):'No action calculated.';
+    el('action').textContent=stage?(stage.action&&stage.action!=='—'?stage.action:message('noAction')):message('noCalculation');
   const next=stage&&data.stages.find(item=>item.threshold>stage.threshold);
-  el('next').textContent=next?`BBCH ${String(next.bbch).padStart(2,'0')} · ${next.name}`:stage?'Final stage in the technological card':'—';
-  el('remaining').textContent=next?`${(next.threshold-result.gdd).toFixed(1)} °C·days remaining to the ${next.threshold} GDD threshold.`:'';
+  el('next').textContent=next?`BBCH ${String(next.bbch).padStart(2,'0')} · ${next.name}`:stage?message('nextFinal'):'—';
+  el('remaining').textContent=next?message('remaining',{amount:(next.threshold-result.gdd).toFixed(1),threshold:next.threshold}):'';
   el('progress').value=next?Math.min(100,100*(result.gdd-stage.threshold)/(next.threshold-stage.threshold)):stage?100:0;
   el('timeline').replaceChildren();
   let last=-1;
@@ -229,28 +235,28 @@ async function draw(){
   const requestId=++activeRequest;
   const crop=el('crop').value;
   if(crop!=='corn'){
-    clearResults('Protocol pending');
+    clearResults(message('pending'));
     el('error').textContent='';
-    el('crop-status').textContent=`The ${el('crop').selectedOptions[0].text} growth model and recommendations will be added after its source protocol is reviewed.`;
+    el('crop-status').textContent=message('cropPending',{crop:el('crop').selectedOptions[0].text});
     return;
   }
-  el('crop-status').textContent='Corn model · GDD and BBCH thresholds from the pilot technological card.';
+  el('crop-status').textContent=message('cornModel');
   const sowingDate=el('sowing').value;
   const reviewDate=el('review').value;
   const today=todayInKyiv();
   el('error').textContent='';
   if(!sowingDate||!reviewDate||sowingDate>reviewDate){
     clearResults();
-    el('error').textContent='Choose a review date on or after the sowing date.';
+    el('error').textContent=message('chooseDates');
     return;
   }
   if(reviewDate>addDays(today,15)){
     clearResults();
-    el('error').textContent=`Forecasts are available up to ${fmt(addDays(today,15))}. Choose an earlier review date.`;
+    el('error').textContent=message('forecastLimit',{date:fmt(addDays(today,15))});
     return;
   }
   clearResults('Loading weather…');
-  el('error').textContent=`Loading daily weather for ${fieldLocation.label}…`;
+  el('error').textContent=message('loadingWeather');
   try{
     const weather=await loadWeather(sowingDate,reviewDate,today);
     if(requestId!==activeRequest)return;
@@ -258,7 +264,7 @@ async function draw(){
   }catch(error){
     if(requestId!==activeRequest)return;
     clearResults();
-    el('error').textContent=`Weather could not be loaded: ${error.message}. Check your connection and try changing a date again.`;
+    el('error').textContent=message('weatherError',{error:error.message});
   }
 }
 
@@ -266,16 +272,19 @@ el('location-form').addEventListener('submit',event=>{
   event.preventDefault();
   const coordinates=parseCoordinates(el('location-query').value);
   if(!coordinates){
-    el('location-status').textContent='Enter latitude, longitude as two numbers. Example: 48.178259, 33.121462.';
+    el('location-status').textContent=message('invalidCoordinates');
     return;
   }
   const label=`Field location (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`;
   const lookupId=++activePlaceLookup;
-  applyLocation(coordinates.latitude,coordinates.longitude,label,'Coordinates updated. Looking up the place name…');
+  applyLocation(coordinates.latitude,coordinates.longitude,label,message('coordinatesUpdated'));
   lookUpPlaceName(coordinates.latitude,coordinates.longitude,lookupId);
 });
 el('location-query').value=`${fieldLocation.latitude}, ${fieldLocation.longitude}`;
 if(el('active-location'))el('active-location').textContent=fieldLocation.label;
+el('language-uk').addEventListener('click',()=>setLanguage('uk'));
+el('language-en').addEventListener('click',()=>setLanguage('en'));
+try{const savedLanguage=localStorage.getItem('yield-forecast-language');if(savedLanguage==='en')setLanguage('en');else setLanguage('uk');}catch{setLanguage('uk');}
 el('crop').addEventListener('change',draw);
 for(const id of ['sowing','review'])el(id).addEventListener('change',draw);
 draw();
