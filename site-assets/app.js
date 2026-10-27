@@ -42,8 +42,8 @@ const dayMs=86400000;
 const weatherCache=new Map();
 let googleGeocoderPromise;
 
-const fmt=date=>new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{
-  day:'numeric',month:'short',year:'numeric',timeZone:'UTC'
+const fmt=date=>new Date(date+'T00:00:00Z').toLocaleDateString(language==='uk'?'uk-UA':'en-GB',{
+  day:'numeric',month:language==='uk'?'long':'short',year:'numeric',timeZone:'UTC'
 });
 const utcDay=date=>Date.parse(date+'T00:00:00Z');
 const stageName=stage=>language==='en'?(stageNamesEn[stage.bbch]||stage.name):stage.name;
