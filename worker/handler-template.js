@@ -10,40 +10,42 @@ export default {
       if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){
         return new Response(JSON.stringify({error:'invalid_coordinates'}),{status:400,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
       }
-      const properties=['sand','silt','clay','soc','phh2o','wv0033','wv1500'];
-      const depths=['0-5cm','5-15cm','15-30cm'];
-      const soilUrl=new URL('https://rest.isric.org/soilgrids/v2.0/properties/query');
-      soilUrl.searchParams.set('lat',String(latitude));
-      soilUrl.searchParams.set('lon',String(longitude));
-      for(const property of properties)soilUrl.searchParams.append('property',property);
-      for(const depth of depths)soilUrl.searchParams.append('depth',depth);
-      soilUrl.searchParams.set('value','mean');
-      let upstream;
-      try{
-        upstream=await fetch(soilUrl,{headers:{accept:'application/json'},signal:AbortSignal.timeout(15000)});
-      }catch{
-        return new Response(JSON.stringify({error:'soil_service_unavailable'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-      }
-      if(upstream.status===429)return new Response(JSON.stringify({error:'soil_rate_limited'}),{status:429,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-      if(!upstream.ok)return new Response(JSON.stringify({error:upstream.status===404?'soil_no_data':'soil_service_unavailable'}),{status:upstream.status===404?404:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-      let payload;
-      try{payload=await upstream.json();}catch{return new Response(JSON.stringify({error:'soil_service_unavailable'}),{status:503,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});}
-      const feature=payload.features?.[0];
-      const layers=feature?.properties?.layers||payload.properties?.layers;
-      if(!Array.isArray(layers)||!layers.length)return new Response(JSON.stringify({error:'soil_no_data'}),{status:404,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-      const result={depths,properties:{}};
-      for(const property of properties){
-        const layer=layers.find(item=>item.name===property);
-        const factor=Number(layer?.unit_measure?.d_factor);
-        const divisor=Number.isFinite(factor)&&factor>0?factor:10;
-        result.properties[property]=depths.map(depth=>{
-          const sample=layer?.depths?.find(item=>item.label===depth);
-          const rawValue=sample?.values?.mean;
+      const assets={
+        sand:{url:'https://s3.opengeohub.org/global-soil/global_soil_props_v20250523/sand.tot_iso.11277.2020.wpct_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250523.tif'},
+        silt:{url:'https://s3.opengeohub.org/global-soil/global_soil_props_v20250523/silt.tot_iso.11277.2020.wpct_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250523.tif'},
+        clay:{url:'https://s3.opengeohub.org/global-soil/global_soil_props_v20250523/clay.tot_iso.11277.2020.wpct_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250523.tif'},
+        soc:{url:'https://s3.opengeohub.org/global-soil/global_soil_props_v20250204_mosaics/oc_iso.10694.1995.wpml_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250204.tif',unscale:true},
+        phh2o:{url:'https://s3.opengeohub.org/global-soil/global_soil_props_v20250204_mosaics/ph.h2o_iso.10390.2021.index_m_30m_b0cm..30cm_20200101_20221231_g_epsg.4326_v20250204.tif',unscale:true},
+        wv0033:{url:'https://zenodo.org/api/records/2784001/files/sol_watercontent.33kPa_usda.4b1c_m_250m_b10..10cm_1950..2017_v0.1.tif/content'},
+        wv1500:{url:'https://zenodo.org/api/records/2784001/files/sol_watercontent.1500kPa_usda.3c2a1a_m_250m_b10..10cm_1950..2017_v0.1.tif/content'}
+      };
+      const result={depths:['0-30cm'],properties:{}};
+      const samples=[];
+      for(const [property,asset] of Object.entries(assets)){
+        const sampleUrl=new URL(`https://titiler.xyz/cog/point/${longitude},${latitude}`);
+        sampleUrl.searchParams.set('url',asset.url);
+        if(asset.unscale)sampleUrl.searchParams.set('unscale','true');
+        try{
+          const response=await fetch(sampleUrl,{headers:{
+            accept:'application/json',
+            'user-agent':'Mozilla/5.0 (compatible; YieldForecast/1.0)',
+            origin:'https://yield-forecast-corn-planner.mysticeft130.chatgpt.site',
+            referer:'https://yield-forecast-corn-planner.mysticeft130.chatgpt.site/'
+          },signal:AbortSignal.timeout(12000)});
+          if(response.status===429){samples.push({property,rateLimited:true,status:429});continue;}
+          if(!response.ok){samples.push({property,value:null,unavailable:true,status:response.status});continue;}
+          const payload=await response.json();
+          const rawValue=payload.values?.[0];
           const value=rawValue===null||rawValue===undefined?NaN:Number(rawValue);
-          return Number.isFinite(value)?Math.round(value/divisor*10)/10:null;
-        });
+          samples.push({property,value:Number.isFinite(value)?Math.round(value*10)/10:null,status:200});
+        }catch{samples.push({property,value:null,unavailable:true,status:0});}
       }
-      if(!properties.some(property=>result.properties[property].some(Number.isFinite)))return new Response(JSON.stringify({error:'soil_no_data'}),{status:404,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+      if(samples.some(sample=>sample.rateLimited))return new Response(JSON.stringify({error:'soil_rate_limited'}),{status:429,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+      for(const sample of samples)result.properties[sample.property]=[sample.value];
+      if(!samples.some(sample=>Number.isFinite(sample.value))){
+        const unavailable=samples.some(sample=>sample.unavailable);
+        return new Response(JSON.stringify({error:unavailable?'soil_service_unavailable':'soil_no_data'}),{status:unavailable?503:404,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+      }
       return new Response(JSON.stringify(result),{headers:{'content-type':'application/json; charset=utf-8','cache-control':'public, max-age=86400, s-maxage=86400'}});
     }
     const adsenseClientId=String(env?.ADSENSE_CLIENT_ID||'').trim();
