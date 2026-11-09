@@ -2,8 +2,8 @@ import {calculate,estimateCornSoilWater,parseCoordinates} from './model.js';
 
 const el=id=>document.getElementById(id);
 const translations={
-  uk:{loading:'Завантаження погоди…',chooseDates:'Оберіть дату моніторингу не раніше дати сівби.',forecastLimit:'Прогноз доступний до {date}. Оберіть ранішу дату моніторингу.',loadingWeather:'Завантажуємо щоденні погодні дані для координат поля…',missingWeather:'За цей період бракує погодних даних, тому фазу не розраховано.',weatherError:'Не вдалося завантажити погоду: {error}. Перевірте з’єднання та спробуйте змінити дату.',pending:'Протокол ще не додано',cropPending:'Модель розвитку та рекомендації для культури «{crop}» буде додано після перевірки джерел.',cornModel:'Модель кукурудзи · пороги GDD і BBCH з пілотної технологічної карти.',noAction:'Для цієї фази окрему дію не зазначено. Продовжуйте польові спостереження.',noCalculation:'Розрахунок дії не виконано.',nextFinal:'Остання фаза технологічної карти',remaining:'До порога {threshold} GDD залишилося {amount} °C·днів.',placeSetup:'Пошук назви місця в Google ще не налаштовано. Погода використовує ваші координати.',placeFound:'{place}. Погода використовує ваші координати.',googleDenied:'Google відхилив запит. Перевірте доступ до API, оплату та обмеження ключа. Погода використовує ваші координати.',googleLimit:'Досягнуто ліміт запитів Google. Погода використовує ваші координати.',placeUnavailable:'Назву місця не вдалося отримати. Погода використовує ваші координати.',invalidCoordinates:'Введіть широту й довготу двома числами. Приклад: 48.178259, 33.121462.',coordinatesUpdated:'Координати оновлено. Шукаємо назву місця…',fieldUpdated:'Місце поля оновлено.',finalStage:'Остання фаза технологічної карти',validDates:'Оберіть коректні дати',soilLoading:'Завантажуємо оцінки ґрунту OpenLandMap для координат поля…',soilUnavailable:'OpenLandMap тимчасово не повертає дані. Спробуйте пізніше.',soilRateLimit:'Досягнуто ліміт запитів сервісу ґрунтових карт. Спробуйте ще раз пізніше.',soilNoData:'Для цих координат немає оцінок ґрунту OpenLandMap.',soilFailed:'Не вдалося завантажити дані OpenLandMap. Перевірте з’єднання та спробуйте ще раз.',soilLoaded:'Оцінки OpenLandMap для вибраного поля завантажено.',waterUnavailable:'Для оцінки потрібні ПВ/ТВ з профілю ґрунту та ET₀ за кожен день періоду.',waterCornOnly:'Оцінку водного балансу поки налаштовано лише для кукурудзи.',waterAt:'На {date}: модельна вологість {moisture}% об’єму ґрунту; доступно {fraction}% між ТВ і ПВ ({available} із {capacity} мм у шарі 0–30 см).',waterLow:'Запас води нижче 30% доступного діапазону — можливий водний стрес; перевірте поле.',waterModerate:'Запас води становить 30–70% доступного діапазону.',waterHigh:'Запас води вище 70% доступного діапазону.',waterLoading:'Розраховуємо водний баланс…'},
-  en:{loading:'Loading weather…',chooseDates:'Choose a monitoring date on or after the sowing date.',forecastLimit:'Forecasts are available up to {date}. Choose an earlier monitoring date.',loadingWeather:'Loading daily weather for the field coordinates…',missingWeather:'Weather data is missing for part of this date range, so the stage was not calculated.',weatherError:'Weather could not be loaded: {error}. Check your connection and try changing a date.',pending:'Protocol pending',cropPending:'The {crop} growth model and recommendations will be added after its source data is reviewed.',cornModel:'Corn model · GDD and BBCH thresholds from the pilot technological card.',noAction:'No specific action is listed for this stage. Continue field observations.',noCalculation:'No action calculated.',nextFinal:'Final stage in the technological card',remaining:'{amount} °C·days remaining to the {threshold} GDD threshold.',placeSetup:'Google place-name lookup is not configured yet. Weather uses your coordinates.',placeFound:'{place}. Weather uses your coordinates.',googleDenied:'Google rejected the request. Check API access, billing, and key restrictions. Weather uses your coordinates.',googleLimit:'Google lookup limit reached. Weather uses your coordinates.',placeUnavailable:'Place name unavailable. Weather uses your coordinates.',invalidCoordinates:'Enter latitude, longitude as two numbers. Example: 48.178259, 33.121462.',coordinatesUpdated:'Coordinates updated. Looking up the place name…',fieldUpdated:'Field location updated.',finalStage:'Final stage in the technological card',validDates:'Choose valid dates',soilLoading:'Loading OpenLandMap estimates for this field…',soilUnavailable:'OpenLandMap is temporarily not returning data. Please try again later.',soilRateLimit:'The soil-map service limit was reached. Please try again later.',soilNoData:'OpenLandMap has no soil estimates for these coordinates.',soilFailed:'Could not load OpenLandMap data. Check your connection and try again.',soilLoaded:'OpenLandMap estimates for this field have loaded.',waterUnavailable:'The estimate needs field-capacity/wilting-point soil data and daily ET₀ for the whole period.',waterCornOnly:'The water-balance estimate is currently configured for corn only.',waterAt:'On {date}: modeled soil moisture {moisture}% by volume; {fraction}% of the available range between wilting point and field capacity ({available} of {capacity} mm in the 0–30 cm layer).',waterLow:'Water storage is below 30% of the available range; water stress is possible. Check field conditions.',waterModerate:'Water storage is 30–70% of the available range.',waterHigh:'Water storage is above 70% of the available range.',waterLoading:'Calculating the water balance…'}
+  uk:{loading:'Завантаження погоди…',chooseDates:'Оберіть дату моніторингу не раніше дати сівби.',forecastLimit:'Прогноз доступний до {date}. Оберіть ранішу дату моніторингу.',loadingWeather:'Завантажуємо щоденні погодні дані для координат поля…',missingWeather:'За цей період бракує погодних даних, тому фазу не розраховано.',weatherError:'Не вдалося завантажити погоду: {error}. Перевірте з’єднання та спробуйте змінити дату.',pending:'Протокол ще не додано',cropPending:'Модель розвитку та рекомендації для культури «{crop}» буде додано після перевірки джерел.',cornModel:'Модель кукурудзи · пороги GDD і BBCH з пілотної технологічної карти.',noAction:'Для цієї фази окрему дію не зазначено. Продовжуйте польові спостереження.',noCalculation:'Розрахунок дії не виконано.',nextFinal:'Остання фаза технологічної карти',remaining:'До порога {threshold} GDD залишилося {amount} °C·днів.',placeSetup:'Пошук назви місця в Google ще не налаштовано. Погода використовує ваші координати.',placeFound:'{place}. Погода використовує ваші координати.',googleDenied:'Google відхилив запит. Перевірте доступ до API, оплату та обмеження ключа. Погода використовує ваші координати.',googleLimit:'Досягнуто ліміт запитів Google. Погода використовує ваші координати.',googleTimeout:'Google не відповідає. Перевірте, чи дозволений поточний домен сайту для ключа та чи активні Maps JavaScript API і Geocoding API. Погода використовує ваші координати.',placeUnavailable:'Назву місця не вдалося отримати. Погода використовує ваші координати.',invalidCoordinates:'Введіть широту й довготу двома числами. Приклад: 48.178259, 33.121462.',coordinatesUpdated:'Координати оновлено. Шукаємо назву місця…',fieldUpdated:'Місце поля оновлено.',finalStage:'Остання фаза технологічної карти',validDates:'Оберіть коректні дати',soilLoading:'Завантажуємо оцінки ґрунту OpenLandMap для координат поля…',soilUnavailable:'OpenLandMap тимчасово не повертає дані. Спробуйте пізніше.',soilRateLimit:'Досягнуто ліміт запитів сервісу ґрунтових карт. Спробуйте ще раз пізніше.',soilNoData:'Для цих координат немає оцінок ґрунту OpenLandMap.',soilFailed:'Не вдалося завантажити дані OpenLandMap. Перевірте з’єднання та спробуйте ще раз.',soilLoaded:'Оцінки OpenLandMap для вибраного поля завантажено.',waterUnavailable:'Для оцінки потрібні ПВ/ТВ з профілю ґрунту та ET₀ за кожен день періоду.',waterCornOnly:'Оцінку водного балансу поки налаштовано лише для кукурудзи.',waterAt:'На {date}: модельна вологість {moisture}% об’єму ґрунту; доступно {fraction}% між ТВ і ПВ ({available} із {capacity} мм у шарі 0–30 см).',waterLow:'Запас води нижче 30% доступного діапазону — можливий водний стрес; перевірте поле.',waterModerate:'Запас води становить 30–70% доступного діапазону.',waterHigh:'Запас води вище 70% доступного діапазону.',waterLoading:'Розраховуємо водний баланс…'},
+  en:{loading:'Loading weather…',chooseDates:'Choose a monitoring date on or after the sowing date.',forecastLimit:'Forecasts are available up to {date}. Choose an earlier monitoring date.',loadingWeather:'Loading daily weather for the field coordinates…',missingWeather:'Weather data is missing for part of this date range, so the stage was not calculated.',weatherError:'Weather could not be loaded: {error}. Check your connection and try changing a date.',pending:'Protocol pending',cropPending:'The {crop} growth model and recommendations will be added after its source data is reviewed.',cornModel:'Corn model · GDD and BBCH thresholds from the pilot technological card.',noAction:'No specific action is listed for this stage. Continue field observations.',noCalculation:'No action calculated.',nextFinal:'Final stage in the technological card',remaining:'{amount} °C·days remaining to the {threshold} GDD threshold.',placeSetup:'Google place-name lookup is not configured yet. Weather uses your coordinates.',placeFound:'{place}. Weather uses your coordinates.',googleDenied:'Google rejected the request. Check API access, billing, and key restrictions. Weather uses your coordinates.',googleLimit:'Google lookup limit reached. Weather uses your coordinates.',googleTimeout:'Google did not respond. Check that this site domain is allowed for the key and that Maps JavaScript API and Geocoding API are enabled. Weather uses your coordinates.',placeUnavailable:'Place name unavailable. Weather uses your coordinates.',invalidCoordinates:'Enter latitude, longitude as two numbers. Example: 48.178259, 33.121462.',coordinatesUpdated:'Coordinates updated. Looking up the place name…',fieldUpdated:'Field location updated.',finalStage:'Final stage in the technological card',validDates:'Choose valid dates',soilLoading:'Loading OpenLandMap estimates for this field…',soilUnavailable:'OpenLandMap is temporarily not returning data. Please try again later.',soilRateLimit:'The soil-map service limit was reached. Please try again later.',soilNoData:'OpenLandMap has no soil estimates for these coordinates.',soilFailed:'Could not load OpenLandMap data. Check your connection and try again.',soilLoaded:'OpenLandMap estimates for this field have loaded.',waterUnavailable:'The estimate needs field-capacity/wilting-point soil data and daily ET₀ for the whole period.',waterCornOnly:'The water-balance estimate is currently configured for corn only.',waterAt:'On {date}: modeled soil moisture {moisture}% by volume; {fraction}% of the available range between wilting point and field capacity ({available} of {capacity} mm in the 0–30 cm layer).',waterLow:'Water storage is below 30% of the available range; water stress is possible. Check field conditions.',waterModerate:'Water storage is 30–70% of the available range.',waterHigh:'Water storage is above 70% of the available range.',waterLoading:'Calculating the water balance…'}
 };
 let language='uk';
 function message(key,values={}){return (translations[language][key]||translations.uk[key]||key).replace(/\{(\w+)\}/g,(_,name)=>values[name]??'');}
@@ -218,7 +218,9 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
   try{
     const geocoder=await getGoogleGeocoder(apiKey);
     const results=await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('GEOCODER_TIMEOUT')),12000);
       geocoder.geocode({location:{lat:latitude,lng:longitude},language:'en'},(places,status)=>{
+        clearTimeout(timer);
         if(status!=='OK'||!places?.length){reject(Error(status));return;}
         resolve(places);
       });
@@ -233,33 +235,61 @@ async function lookUpPlaceName(latitude,longitude,lookupId){
     if(lookupId!==activePlaceLookup)return;
     el('location-status').textContent=error.message==='REQUEST_DENIED'
       ?message('googleDenied')
-      :error.message==='OVER_QUERY_LIMIT'?message('googleLimit'):message('placeUnavailable');
+      :error.message==='OVER_QUERY_LIMIT'?message('googleLimit')
+      :error.message==='MAPS_LOAD_TIMEOUT'||error.message==='GEOCODER_TIMEOUT'?message('googleTimeout'):message('placeUnavailable');
   }
 }
 
 function getGoogleGeocoder(apiKey){
-  if(window.google?.maps?.Geocoder)return Promise.resolve(new window.google.maps.Geocoder());
+  const createGeocoder=async()=>{
+    const maps=window.google?.maps;
+    if(!maps)throw Error('Google Maps did not initialize.');
+    if(typeof maps.importLibrary==='function'){
+      const {Geocoder}=await maps.importLibrary('geocoding');
+      return new Geocoder();
+    }
+    if(maps.Geocoder)return new maps.Geocoder();
+    throw Error('Google Geocoding library is unavailable.');
+  };
+  if(window.google?.maps?.importLibrary||window.google?.maps?.Geocoder)return Promise.resolve().then(createGeocoder);
   if(googleGeocoderPromise)return googleGeocoderPromise;
   googleGeocoderPromise=new Promise((resolve,reject)=>{
     const callbackName='__yieldForecastGoogleMapsReady';
     const script=document.createElement('script');
+    let settled=false;
+    let timer;
+    const previousAuthFailure=window.gm_authFailure;
+    const cleanup=()=>{
+      clearTimeout(timer);
+      delete window[callbackName];
+      if(window.gm_authFailure===authFailure){
+        if(previousAuthFailure)window.gm_authFailure=previousAuthFailure;
+        else delete window.gm_authFailure;
+      }
+    };
+    const finish=(error)=>{
+      if(settled)return;
+      settled=true;cleanup();
+      if(error){reject(error);return;}
+      createGeocoder().then(resolve,reject);
+    };
+    const authFailure=()=>{
+      try{previousAuthFailure?.();}catch{}
+      finish(Error('REQUEST_DENIED'));
+    };
     const url=new URL('https://maps.googleapis.com/maps/api/js');
     url.searchParams.set('key',apiKey);
     url.searchParams.set('loading','async');
     url.searchParams.set('callback',callbackName);
+    url.searchParams.set('libraries','geocoding');
     script.src=url.toString();
     script.async=true;
-    window[callbackName]=()=>{
-      delete window[callbackName];
-      const Geocoder=window.google?.maps?.Geocoder;
-      Geocoder?resolve(new Geocoder()):reject(Error('Google Maps did not initialize.'));
-    };
-    script.onerror=()=>{
-      delete window[callbackName];
-      reject(Error('Google Maps did not load.'));
-    };
+    window.gm_authFailure=authFailure;
+    window[callbackName]=()=>finish();
+    script.onerror=()=>finish(Error('Google Maps did not load.'));
+    timer=setTimeout(()=>finish(Error('MAPS_LOAD_TIMEOUT')),12000);
     document.head.append(script);
-  });
+  }).catch(error=>{googleGeocoderPromise=null;throw error;});
   return googleGeocoderPromise;
 }
 
