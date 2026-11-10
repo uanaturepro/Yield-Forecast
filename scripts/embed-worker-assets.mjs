@@ -8,6 +8,7 @@ const files={
   '/app.js':['app.js','text/javascript; charset=utf-8'],
   '/model.js':['model.js','text/javascript; charset=utf-8'],
   '/data.json':['data.json','application/json; charset=utf-8'],
+  '/herbicide-data.json':['herbicide-data.json','application/json; charset=utf-8'],
   '/privacy.html':['privacy.html','text/html; charset=utf-8'],
   '/terms.html':['terms.html','text/html; charset=utf-8']
 };
