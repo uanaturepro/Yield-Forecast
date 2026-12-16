@@ -40,6 +40,16 @@ assert.equal((await worker.fetch(new Request('https://yield-forecast.test/terms.
 const appScript=await (await worker.fetch(new Request('https://yield-forecast.test/app.js'))).text();
 assert.match(appScript,/fetch\(`\/api\/soil\?/);
 assert.doesNotMatch(appScript,/https:\/\/titiler\.xyz\/cog\/point/);
+for(const path of ['/herbicide-products.json','/protection-data.json','/season-strategies.json']){
+  const response=await worker.fetch(new Request(`https://yield-forecast.test${path}`));
+  assert.equal(response.status,200,`${path} should be embedded in the Worker`);
+  assert.match(response.headers.get('content-type'),/application\/json/);
+  const content=await response.text();
+  assert.doesNotThrow(()=>JSON.parse(content));
+}
+const pageHtml=await (await worker.fetch(new Request('https://yield-forecast.test/'))).text();
+assert.match(pageHtml,/soil-ph-interpretation/);
+assert.doesNotMatch(pageHtml,/<th[^>]*>Пісок<\/th>|<th[^>]*>Мул<\/th>|<th[^>]*>Глина<\/th>/);
 assert.equal((await worker.fetch(new Request('https://yield-forecast.test/api/soil?lat=91&lon=0'))).status,400);
 const obsoleteRoute=await worker.fetch(new Request('https://yield-forecast.test/api/resolve-maps-link',{
   method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({url:'https://maps.app.goo.gl/example'})
