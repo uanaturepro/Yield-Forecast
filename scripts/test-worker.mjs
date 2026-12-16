@@ -40,6 +40,8 @@ assert.equal((await worker.fetch(new Request('https://yield-forecast.test/terms.
 const appScript=await (await worker.fetch(new Request('https://yield-forecast.test/app.js'))).text();
 assert.match(appScript,/fetch\(`\/api\/soil\?/);
 assert.doesNotMatch(appScript,/https:\/\/titiler\.xyz\/cog\/point/);
+assert.match(appScript,/uiMessage\('soilPhInterpretation'/);
+assert.doesNotMatch(appScript,/message\('soilPhInterpretation'/);
 for(const path of ['/herbicide-products.json','/protection-data.json','/season-strategies.json']){
   const response=await worker.fetch(new Request(`https://yield-forecast.test${path}`));
   assert.equal(response.status,200,`${path} should be embedded in the Worker`);
