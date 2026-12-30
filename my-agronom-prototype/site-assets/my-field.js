@@ -30,6 +30,8 @@ let coordinates = readCoordinates();
 let stageData;
 let requestNumber = 0;
 let latestWeatherData = null;
+let aiReviewDate = null;
+let aiDateFollowsField = true;
 let planPeriod = '10';
 const weatherCache = new Map();
 
@@ -328,6 +330,12 @@ function renderResults(weather, seasonStart, availableThrough) {
   if ([...required].some(date => !available.has(date))) throw Error('За цей період бракує погодних даних, тому динаміку рослин не розраховано.');
 
   const year = reviewDate.slice(0, 4);
+  const seasonEnd = `${year}-09-30`;
+  const aiDateInput = $('ai-monitoring');
+  if (aiDateFollowsField || !aiReviewDate || aiReviewDate.slice(0, 4) !== year || aiReviewDate < sowingDate) aiReviewDate = reviewDate;
+  aiDateInput.min = sowingDate;
+  aiDateInput.max = seasonEnd;
+  aiDateInput.value = aiReviewDate;
   const waterStart = `${year}-04-01`;
   const waterEnd = `${year}-09-30` < availableThrough ? `${year}-09-30` : availableThrough;
   const water = estimateWorksheetCornWater(weather, waterStart, waterEnd);
@@ -359,7 +367,7 @@ function renderResults(weather, seasonStart, availableThrough) {
   const points = water.timeline.filter(day => day.date >= sowingDate && day.date <= reviewDate);
   renderWaterChart(points, sowingDate, reviewDate);
   renderDynamics(weather, sowingDate, reviewDate);
-  renderAiPlan(weather, sowingDate, reviewDate);
+  renderAiPlan(weather, sowingDate, aiReviewDate);
   setStatus(`Історичний архів Open-Meteo за сезон ${reviewDate.slice(0, 4)} · фаза розрахована за GDD і технологічною картою.`);
 }
 
@@ -423,7 +431,23 @@ async function init() {
     });
     $('field-technology').addEventListener('change', technologyCopy);
     $('field-sowing').addEventListener('change', draw);
-    $('field-monitoring').addEventListener('change', draw);
+    $('field-monitoring').addEventListener('change', () => {
+      aiDateFollowsField = true;
+      aiReviewDate = $('field-monitoring').value;
+      $('ai-monitoring').value = aiReviewDate;
+      draw();
+    });
+    $('ai-monitoring').addEventListener('change', () => {
+      const picked = $('ai-monitoring').value;
+      const sowing = $('field-sowing').value;
+      if (!picked || !sowing || picked < sowing) {
+        $('ai-monitoring').value = aiReviewDate || $('field-monitoring').value;
+        return;
+      }
+      aiReviewDate = picked;
+      aiDateFollowsField = false;
+      renderAiPlan(latestWeatherData, sowing, aiReviewDate);
+    });
     document.querySelectorAll('[data-plan-period]').forEach(button => button.addEventListener('click', () => {
       planPeriod = button.dataset.planPeriod;
       document.querySelectorAll('[data-plan-period]').forEach(item => {
@@ -431,7 +455,7 @@ async function init() {
         item.classList.toggle('active', active);
         item.setAttribute('aria-pressed', String(active));
       });
-      renderAiPlan(latestWeatherData, $('field-sowing').value, $('field-monitoring').value);
+      renderAiPlan(latestWeatherData, $('field-sowing').value, aiReviewDate || $('field-monitoring').value);
     }));
     technologyCopy();
     loadSoil();
