@@ -304,6 +304,12 @@ function renderAiPlan(weather, sowingDate, reviewDate) {
       stage.textContent = task.current ? `Кукурудза · BBCH ${stageCode} · ${task.stage.name}` : `BBCH ${stageCode}`;
       meta.append(date, stage);
       card.append(meta);
+      if (task.current) {
+        const hint = document.createElement('p');
+        hint.className = 'ai-task-date-hint';
+        hint.textContent = 'Дату оцінки можна змінити в календарі.';
+        card.append(hint);
+      }
       const title = document.createElement('h3');
       const description = document.createElement('p');
       const separator = task.stage.action?.indexOf(':') ?? -1;
