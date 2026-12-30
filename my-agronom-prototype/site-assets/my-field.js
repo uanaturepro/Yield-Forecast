@@ -246,16 +246,13 @@ function renderAiPlan(weather, sowingDate, reviewDate) {
   const content = $('ai-plan-content');
   content.replaceChildren();
   if (!current.stage) {
-    $('ai-current-phase').textContent = 'Фазу ще не розраховано';
     content.innerHTML = '<div class="ai-plan-empty">Перевірте дату сівби й доступність погодних даних.</div>';
     return;
   }
-  const currentCode = String(current.stage.bbch).padStart(2, '0');
-  $('ai-current-phase').textContent = `Кукурудза · BBCH ${currentCode} · ${current.stage.name}`;
   const actions = stageData.stages.filter(stage => stage.action && stage.action !== '—');
   const tasks = [];
   const currentAction = actions.find(stage => stage.bbch === current.stage.bbch);
-  if (currentAction) tasks.push({ stage: currentAction, current: true, date: reviewDate });
+  tasks.push({ stage: currentAction || current.stage, current: true, noAction: !currentAction, date: reviewDate });
   const seasonEnd = `${reviewDate.slice(0, 4)}-09-30`;
   const endDate = planPeriod === 'season' ? seasonEnd : [addDays(reviewDate, Number(planPeriod)), seasonEnd].sort()[0];
   const projected = calculate(weather, stageData.stages, sowingDate, endDate);
@@ -279,19 +276,44 @@ function renderAiPlan(weather, sowingDate, reviewDate) {
       card.append(label);
       const meta = document.createElement('div');
       meta.className = 'ai-task-meta';
-      const date = document.createElement('span');
-      date.className = 'ai-task-date';
-      date.textContent = task.current ? `На ${fmt(task.date)}` : `Орієнтовно · ${fmt(task.date)}`;
+      const date = document.createElement(task.current ? 'label' : 'span');
+      date.className = task.current ? 'ai-task-date ai-task-date-picker' : 'ai-task-date';
+      if (task.current) {
+        const prefix = document.createElement('span');
+        prefix.textContent = 'На';
+        const input = document.createElement('input');
+        input.type = 'date';
+        input.value = task.date;
+        input.min = sowingDate;
+        input.max = `${reviewDate.slice(0, 4)}-09-30`;
+        input.setAttribute('aria-label', 'Дата оцінки для поточної фази');
+        input.addEventListener('change', () => {
+          const picked = input.value;
+          if (!picked || picked < sowingDate) { input.value = aiReviewDate || reviewDate; return; }
+          aiReviewDate = picked;
+          aiDateFollowsField = false;
+          renderAiPlan(weather, sowingDate, picked);
+        });
+        date.append(prefix, input);
+      } else {
+        date.textContent = `Орієнтовно · ${fmt(task.date)}`;
+      }
       const stage = document.createElement('span');
       stage.className = 'ai-task-stage';
-      stage.textContent = `BBCH ${String(task.stage.bbch).padStart(2, '0')}`;
+      const stageCode = String(task.stage.bbch).padStart(2, '0');
+      stage.textContent = task.current ? `Кукурудза · BBCH ${stageCode} · ${task.stage.name}` : `BBCH ${stageCode}`;
       meta.append(date, stage);
       card.append(meta);
       const title = document.createElement('h3');
       const description = document.createElement('p');
-      const separator = task.stage.action.indexOf(':');
-      title.textContent = separator > 0 ? task.stage.action.slice(0, separator).trim() : task.stage.action;
-      description.textContent = separator > 0 ? task.stage.action.slice(separator + 1).trim() : task.stage.name;
+      const separator = task.stage.action?.indexOf(':') ?? -1;
+      if (task.noAction) {
+        title.textContent = 'Для цієї фази окрему дію не задано';
+        description.textContent = task.stage.name;
+      } else {
+        title.textContent = separator > 0 ? task.stage.action.slice(0, separator).trim() : task.stage.action;
+        description.textContent = separator > 0 ? task.stage.action.slice(separator + 1).trim() : task.stage.name;
+      }
       card.append(title, description);
       return card;
     }
@@ -331,11 +353,7 @@ function renderResults(weather, seasonStart, availableThrough) {
 
   const year = reviewDate.slice(0, 4);
   const seasonEnd = `${year}-09-30`;
-  const aiDateInput = $('ai-monitoring');
   if (aiDateFollowsField || !aiReviewDate || aiReviewDate.slice(0, 4) !== year || aiReviewDate < sowingDate) aiReviewDate = reviewDate;
-  aiDateInput.min = sowingDate;
-  aiDateInput.max = seasonEnd;
-  aiDateInput.value = aiReviewDate;
   const waterStart = `${year}-04-01`;
   const waterEnd = `${year}-09-30` < availableThrough ? `${year}-09-30` : availableThrough;
   const water = estimateWorksheetCornWater(weather, waterStart, waterEnd);
@@ -373,7 +391,6 @@ function renderResults(weather, seasonStart, availableThrough) {
 
 function showWeatherUnavailable(message) {
   latestWeatherData = null;
-  $('ai-current-phase').textContent = 'Потрібні погодні дані';
   $('ai-plan-content').innerHTML = '<div class="ai-plan-empty">План поки недоступний. Перевірте координати й дату моніторингу.</div>';
   $('field-water-reserve').className = 'water-reserve unavailable';
   $('field-recommended-sowing').value = 'Немає погодних даних';
@@ -434,19 +451,7 @@ async function init() {
     $('field-monitoring').addEventListener('change', () => {
       aiDateFollowsField = true;
       aiReviewDate = $('field-monitoring').value;
-      $('ai-monitoring').value = aiReviewDate;
       draw();
-    });
-    $('ai-monitoring').addEventListener('change', () => {
-      const picked = $('ai-monitoring').value;
-      const sowing = $('field-sowing').value;
-      if (!picked || !sowing || picked < sowing) {
-        $('ai-monitoring').value = aiReviewDate || $('field-monitoring').value;
-        return;
-      }
-      aiReviewDate = picked;
-      aiDateFollowsField = false;
-      renderAiPlan(latestWeatherData, sowing, aiReviewDate);
     });
     document.querySelectorAll('[data-plan-period]').forEach(button => button.addEventListener('click', () => {
       planPeriod = button.dataset.planPeriod;
